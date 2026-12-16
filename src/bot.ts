@@ -1,6 +1,7 @@
 import { access, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { defineBot, type Session, type WorkspaceProvider } from "discordllm";
+import { briefThreads, SHIPPED } from "./briefs.js";
 import { env, fitConfig, loadConfig, SECRETS } from "./config.js";
 import { branchName } from "./git/slug.js";
 import { Workspaces, type WorkspaceStatus } from "./git/workspaces.js";
@@ -115,6 +116,7 @@ export default defineBot({
       policy: gitPolicy,
       phrasebook,
       briefNote: BRIEF_NOTE,
+      briefThreads: briefThreads(workspaces),
       agentEnv: {
         // Without these git inside the workspace refuses to stash or commit,
         // and prompts on a terminal that does not exist.
@@ -142,8 +144,8 @@ export default defineBot({
       refFor: ({ id, title, kind }) =>
         branchName({
           prefix: cfg.GIT_BRANCH_PREFIX,
-          // A brief's title carries its date; the branch gets the date once.
-          title: kind === "brief" ? title.replace(/\s+\d{4}-\d{2}-\d{2}$/, "") : title,
+          // A brief's title opens with its date; the branch gets the date once.
+          title: kind === "brief" ? title.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") : title,
           sessionId: id,
           at: new Date(),
           timeZone: cfg.BOT_TIMEZONE,
@@ -186,7 +188,12 @@ export default defineBot({
             botTool: info.botTool,
           }),
           headerLines: status ? workspaceLines(status) : [],
-          tools: fitTools({ workspaces, session: info.session, interactive: info.interactive }),
+          tools: fitTools({
+            workspaces,
+            session: info.session,
+            interactive: info.interactive,
+            onShipped: () => info.setBriefStatus(SHIPPED),
+          }),
         };
       },
     };

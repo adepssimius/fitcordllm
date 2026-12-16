@@ -18,7 +18,7 @@
     "image": "discordllm-build"
   },
   "dependencies": {
-    "discordllm": "https://github.com/adepssimius/discordLLM/releases/download/v0.4.0/discordllm-0.4.0.tgz"
+    "discordllm": "https://github.com/adepssimius/discordLLM/releases/download/v0.5.0/discordllm-0.5.0.tgz"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

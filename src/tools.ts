@@ -23,6 +23,8 @@ export interface FitToolDeps {
    * rather than registered and trusted not to be called.
    */
   readonly interactive: boolean;
+  /** Called once a ship has landed a commit on the base branch, and for no other outcome. */
+  readonly onShipped?: () => void;
 }
 
 const text = (s: string) => ({ content: [{ type: "text" as const, text: s }] });
@@ -120,7 +122,9 @@ export function fitTools(deps: FitToolDeps): SdkMcpToolDefinition<any>[] {
     },
     async (a) => {
       try {
-        return text(describeShip(await workspaces.ship(session, a.message)));
+        const result = await workspaces.ship(session, a.message);
+        if (result.state === "shipped") deps.onShipped?.();
+        return text(describeShip(result));
       } catch (e) {
         return failure(`Ship failed, and nothing was published: ${message(e)}`);
       }
