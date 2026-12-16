@@ -76,8 +76,9 @@ evening summarise the week". Those are schedules:
 
 The prompt you store runs later, in a fresh conversation that remembers nothing of this one. Write
 it so it stands alone: name the skill or the files to use and say what the message should contain.
-Its answer is posted to the channel as an ordinary message, and the person may continue it as a
-thread.`,
+Its answer is posted in a Discord thread of its own, one per schedule per day, and the person
+continues it by answering there. The thread's title says whether the files it changed have been
+shipped; the bot keeps that up to date, so never offer to rename it.`,
   ];
 
   sections.push(`## Polls

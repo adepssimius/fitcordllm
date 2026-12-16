@@ -59,12 +59,26 @@ database and the clones, with no model turn.
 
 Ask in any thread: *"send me the morning brief every day at 6"*, *"every Sunday
 at 7pm summarise the week"*. The agent stores a schedule (a cron line and a
-prompt). When it fires, the prompt runs in a fresh conversation and the answer
-is **posted to the channel as an ordinary message**.
+prompt). When it fires, the bot opens **a thread for that schedule and day** and
+posts the brief, and any poll, inside it. Answer there to continue: it is the
+same conversation and the same clone the brief ran in, so "log that as RPE 6 and
+push it" works straight from the morning brief.
 
-To continue one, either **start a thread from the message** or **reply to it**.
-Both carry on the same conversation, with the same clone the brief ran in — so
-"log that as RPE 6 and push it" works straight from the morning brief.
+The title says whether the day's work is saved:
+
+| Title | Meaning |
+|---|---|
+| `2026-12-15 morning-brief [pending]` | holds files that are not on the base branch, or has not finished |
+| `2026-12-15 morning-brief [shipped]` | `ship` returned a commit; nothing has changed since |
+| `2026-12-15 morning-brief [no changes]` | the brief changed no files |
+
+The date is the one in `BOT_TIMEZONE`. Running the same schedule again that day
+reuses its thread; a different schedule gets its own, with its own clone, so two
+that edit the same file can meet a merge conflict at the second ship. Whoever
+created the schedule is added to the thread, since Discord only notifies a
+thread's members. Quiet threads leave the channel list after 7 days and come
+back when someone writes in them. Discord allows about two renames in ten
+minutes, so a title can lag; `threads` always shows the current status.
 
 A scheduled run cannot publish: the `ship` and schedule tools are not registered
 for it at all. Files it writes stay in the brief's clone until you continue it
@@ -132,7 +146,7 @@ bot closes it and hands the answer to the agent as your next message, so
 "RPE 7" goes into the log without a keystroke. The pause is deliberate: it is
 what lets you fix a mis-tap, or pick three options on a multi-select.
 
-A scheduled brief can end with a poll, and tapping it continues the brief in a
+A scheduled brief can end with a poll, and tapping it continues the brief in its
 thread. A poll nobody answers is not an answer: the agent is told to leave the
 field blank rather than guess.
 
