@@ -1,8 +1,8 @@
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { McpServerConfig } from "@anthropic-ai/claude-agent-sdk";
+import type { McpServerConfig } from "discordllm";
 import type { Config } from "../config.js";
-import type { Logger } from "../logger.js";
+import type { Logger } from "discordllm";
 import type { SuuntoolInstall } from "./install.js";
 
 /**
@@ -11,7 +11,8 @@ import type { SuuntoolInstall } from "./install.js";
  * These are defined here rather than read from the repository's `.mcp.json`.
  * The binary's location is this bot's business (see install.ts), and a server
  * list the repository could change is a server list a stray commit could
- * change. `strictMcpConfig` in agent/options.ts makes this the whole list.
+ * change. The library runs the agent with `strictMcpConfig`, which makes this
+ * the whole list.
  */
 
 export const SUUNTO_SERVER = "suuntool";

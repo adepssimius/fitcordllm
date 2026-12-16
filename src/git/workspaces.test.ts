@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadConfig } from "../config.js";
-import type { Logger } from "../logger.js";
+import type { Logger } from "discordllm";
 import { Workspaces, type WorkspaceRef } from "./workspaces.js";
 
 /**
@@ -327,7 +327,7 @@ describe("sweep", () => {
   it("removes an idle clone that holds nothing unshipped", async () => {
     const a = thread("a");
     await workspaces.ensure(a);
-    const removed = await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() - long }));
+    const removed = await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() - long, mine: true }));
     expect(removed).toEqual(["a"]);
     expect(await workspaces.exists("a")).toBe(false);
   });
@@ -336,7 +336,7 @@ describe("sweep", () => {
     const a = thread("a");
     await workspaces.ensure(a);
     write(a, "log/2026-10-02.md", "rpe: 6\n");
-    const removed = await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() - long }));
+    const removed = await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() - long, mine: true }));
     expect(removed).toEqual([]);
     expect(read(a, "log/2026-10-02.md")).toBe("rpe: 6\n");
   });
@@ -344,7 +344,7 @@ describe("sweep", () => {
   it("leaves a recently used clone alone", async () => {
     const a = thread("a");
     await workspaces.ensure(a);
-    expect(await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() }))).toEqual([]);
+    expect(await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now(), mine: true }))).toEqual([]);
   });
 
   it("recreates a swept clone at the same path, from the current base branch", async () => {
@@ -352,7 +352,7 @@ describe("sweep", () => {
     const b = thread("b");
     await workspaces.ensure(a);
     const dir = workspaces.dirFor("a");
-    await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() - long }));
+    await workspaces.sweep(() => ({ branch: a.branch, lastActiveAt: Date.now() - long, mine: true }));
 
     await workspaces.ensure(b);
     write(b, "plan.md", "week 15\n");
