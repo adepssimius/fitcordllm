@@ -18,6 +18,10 @@ describe("the definition", () => {
     expect(bot.envAliases).toMatchObject({ FITCORD_PROFILES: "BOT_PROFILES" });
   });
 
+  it("keeps a roster, since an athlete, a coach and the bot's developer share its threads", () => {
+    expect(bot.people).toBe(true);
+  });
+
   it("keeps every token out of the logs", () => {
     expect(bot.secrets).toEqual(SECRETS);
     for (const s of ["GITHUB_TOKEN", "SUUNTOOL_SESSION_KEY", "LIFTOSAUR_API_KEY"]) expect(SECRETS).toContain(s);

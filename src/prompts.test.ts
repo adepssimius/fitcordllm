@@ -63,6 +63,11 @@ describe("system prompt", () => {
     expect(p).not.toContain("Never use markdown tables");
   });
 
+  it("says how the roster works, and that it restricts nothing", () => {
+    expect(sys()).toContain("mcp__fitcord__people_set");
+    expect(sys()).toContain("grants and restricts nothing");
+  });
+
   it("adds no empty instructions section", () => {
     expect(sys({ instructions: "   " })).not.toContain("Repository instructions");
   });
