@@ -8,7 +8,10 @@ own clone of your repository on its own branch, plus your Suunto and Liftosaur
 accounts over MCP. It edits files and runs the repository's scripts there.
 Nothing reaches the base branch until you say "push it".
 
-Built on the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk).
+Built on [discordllm](https://github.com/adepssimius/discordLLM), which is the
+Discord, session, scheduling and profile machinery shared with homeboxcordllm
+and hasscordllm. This repository is only what is this bot's: a clone per
+thread, `ship` and `sync`, and the Suunto and Liftosaur accounts.
 
 ## What a thread is
 
@@ -78,7 +81,7 @@ optionally Liftosaur. The bot identity, the Claude subscription and its quota
 guard, the database and the volume are shared.
 
 ```bash
-FITCORD_PROFILES=ben,amy
+BOT_PROFILES=ben,amy
 PROFILE_BEN_GIT_REPO=ben/training        PROFILE_AMY_GIT_REPO=amy/training
 PROFILE_BEN_GITHUB_TOKEN=…               PROFILE_AMY_GITHUB_TOKEN=…
 PROFILE_BEN_DISCORD_CHAT_CHANNEL_IDS=…   PROFILE_AMY_DISCORD_CHAT_CHANNEL_IDS=…
@@ -92,7 +95,7 @@ with secrets: a plain `GITHUB_TOKEN` would be every profile's token.
 
 The channel a message arrives in decides whose it is, so with several
 profiles each needs a channel list. Threads, schedules and polls remember
-their profile. Without `FITCORD_PROFILES` there is one profile, `default`,
+their profile. Without `BOT_PROFILES` (the older `FITCORD_PROFILES` still works) there is one profile, `default`,
 read from the plain variables — which is how a single-person deployment is
 configured. Naming profiles later keeps every existing thread: they are
 handed to the first profile named.
@@ -233,6 +236,11 @@ pnpm build
 pnpm test        # includes real-git tests of ship / sync / conflicts
 pnpm typecheck
 ```
+
+`pnpm image` builds the container image locally, named after this repository
+(`pnpm image --print` shows the docker command without running it). The extra
+packages it needs at runtime — git, python3 — are the `discordllm` block in
+[`package.json`](package.json).
 
 `pnpm chat` is the same session manager, workspaces and tools, driven from
 stdin — no Discord needed:

@@ -4,7 +4,7 @@ import { access, chmod, constants, copyFile, mkdir, readFile, readdir, rm, write
 import { join } from "node:path";
 import { promisify } from "node:util";
 import type { CoreConfig } from "../config.js";
-import type { Logger } from "../logger.js";
+import type { Logger } from "discordllm";
 
 const exec = promisify(execFile);
 

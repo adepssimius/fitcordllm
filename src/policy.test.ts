@@ -1,11 +1,16 @@
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { evaluate } from "./policy.js";
+import { evaluatePolicy } from "discordllm";
+import { gitPolicy } from "./policy.js";
+
+// The rules as the agent meets them: the library's, for a bot with a shell,
+// then this bot's own.
+const rules = { tiers: [], shell: true, confineReads: false, policy: gitPolicy };
 
 const ws = "/data/threads/abc";
 const call = (toolName: string, toolInput: unknown, aborted = false) =>
-  evaluate({ toolName, toolInput, workspaceDir: ws, aborted });
+  evaluatePolicy(rules, { toolName, toolInput, workDir: ws, interactive: true, aborted });
 const bash = (command: string) => call("Bash", { command });
 
 describe("file edits stay inside the thread's clone", () => {

@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { access, mkdir, readFile, readdir, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Config } from "../config.js";
-import type { Logger } from "../logger.js";
+import type { Logger } from "discordllm";
 
 /**
  * One clone of the repository per conversation, each on its own branch.
@@ -88,7 +88,7 @@ export class GitError extends Error {
 
 export class Workspaces {
   private base: string | undefined;
-  /** Serialises mutating operations per workspace. Read by sweep() across instances. */
+  /** Serialises mutating operations per workspace. */
   readonly locks = new Map<string, Promise<unknown>>();
 
   constructor(
@@ -458,15 +458,18 @@ export class Workspaces {
   /**
    * Deletes clones that are both idle and empty of unshipped work.
    *
-   * `lookup` returns the session's branch, when it last ran a turn, and the
-   * Workspaces that owns it — several profiles share one clone directory, and
-   * "unshipped" means "differs from THAT profile's base branch". Undefined
-   * means a directory no session owns, which this instance inspects itself.
+   * `lookup` returns the session's branch, when it last ran a turn, and
+   * whether it is this profile's — several profiles share one clone directory,
+   * and "unshipped" means "differs from THAT profile's base branch", so another
+   * profile's clone is left for that profile's own sweep. Undefined means a
+   * directory no session owns, which this instance inspects itself.
    * A clone holding anything unshipped is never deleted here, however old:
    * that work exists nowhere else.
    */
   async sweep(
-    lookup: (sessionId: string) => { branch: string; lastActiveAt: number; workspaces?: Workspaces } | undefined,
+    lookup: (
+      sessionId: string,
+    ) => Promise<{ branch: string; lastActiveAt: number; mine: boolean } | undefined> | { branch: string; lastActiveAt: number; mine: boolean } | undefined,
     now = Date.now(),
   ): Promise<string[]> {
     const removed: string[] = [];
@@ -480,8 +483,10 @@ export class Workspaces {
 
     for (const id of entries) {
       if (id.includes(".cloning-")) continue;
-      const owner = lookup(id);
-      const ws = owner?.workspaces ?? this;
+      const owner = await lookup(id);
+      if (owner && !owner.mine) continue;
+      // eslint-disable-next-line @typescript-eslint/no-this-alias
+      const ws = this;
       if (ws.locks.has(id)) continue;
       if (owner && now - owner.lastActiveAt < idleMs) continue;
       if (!(await ws.exists(id))) continue;
